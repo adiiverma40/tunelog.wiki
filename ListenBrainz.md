@@ -1,1 +1,62 @@
-# Listenbrainz importing
+# ListenBrainz Integration Guide
+
+## Why
+Tunelog builds playlist from intraction with songs, It works great when you are listening live from server But it breaks when listening to cached music or listening form some other platform like `spotify`, `youtube`, `itunes` , `local music` or `Cached music from symfonium or other`
+
+**Solution** 
+- Use `listenbrainz` App if you are Connected to the internet most of the time
+- Use `Pano Scroble` App if you are not connected to internet
+
+**Pano Scroble**
+Pano Scroble Caches and stores the music that is being played and report to listenbrainz when connected to online, This solves the problem of lossing the data
+
+**setup pano scrobble**
+- download [pano scroble](https://play.google.com/store/apps/details?id=com.arn.scrobble&pcampaignid=web_share)
+- Link you account to listenBrainz
+- Add the music app you want to scroble for
+- In the configration of pano scroble, there is a option named `Scrobble tracks longer than` this tells if you have listened a song less then 30 sec then dont report to listenbrainz, it will be usefull later
+
+
+ListenBrainz acts as a central hub for all your external listening history (scrobbles). By syncing TuneLog with ListenBrainz, TuneLog gets a 
+
+## Setup
+The ListenBrainz integration runs as an automated, asynchronous background task. It does not require you to manually trigger syncs. 
+
+To set it up, you simply need a public ListenBrainz account that is receiving your external scrobbles. Once your account is active, you provide your username to TuneLog, define which local users should receive the synced history, and the backend watcher will automatically pull and merge the data at your requested interval.
+
+## Configuration
+To activate the integration, update the `listenbrainz` block in your TuneLog configuration from dashboard, under tweaks in config:
+
+* `Enable Listenbrainz`: Set to `true` to turn on the background sync engine.
+* `username`: Your public ListenBrainz username.
+* `poll interval`: How often the system should pull new data (in hours).
+* `Target users`: A list of local TuneLog usernames that should have this external history applied to their profiles.
+* `treat_data_as`: The default behavioral signal to apply to incoming scrobbles (usually set to `partial`). change this manually to match your pano scrobble config, if you have set the to longer then 60 then change partial to complete, it is recommened to use partial, as it will nither decrease the score or increase it, 
+> Listenbrainz doesnt report how much a song was listened so we can not determine the actual intreaction hence it is good to use partial
+
+---
+
+## How it Works (For Devs)
+
+Integrating external data is challenging because web scrobbles contain notoriously messy metadata (e.g., appended "feat. Artist", missing album tags, or remixed titles) that do not perfectly align with a strictly tagged local Navidrome database.
+
+To solve this without causing severe CPU bottlenecks or database locks, the integration uses a cascading matching pipeline and strict deduplication rules.
+
+### The Matching Pipeline
+Instead of running a naive full-library string comparison, the engine passes incoming tracks through a filter of increasing computational weight:
+
+1. **Direct Exact Match:** Uses a composite key (`Artist - Title`) for an instant O(1) dictionary lookup. This handles the majority of tracks with zero CPU penalty.
+2. **Targeted Fuzzy Match:** For unmatched tracks, the engine builds temporary Artist, Album, and Title indices. It isolates a small pool of candidates (e.g., just the 12 songs on a specific album) and runs RapidFuzz strictly against that subset.
+3. **Double-Fuzzy Search:** To handle tracks with noisy artist data ("Artist A feat. Artist B"), the engine fuzzy-matches the incoming artist against a list of known local artists. Once identified, it fuzzy-matches the song title strictly against that specific artist's discography.
+4. **Global Verification & Rejection:** A final global search acts as a safety net. Any track that fails all four stages (falling below an 80-85% confidence threshold) is discarded as non-library data (e.g., YouTube videos, podcasts, or tracks not hosted on the local server).
+
+### Conflict Resolution (Deduplication)
+If a user listens to a track via Navidrome, TuneLog logs it. If ListenBrainz also tracks that same stream, it will attempt to send a duplicate record to TuneLog.
+
+* **The 30-Minute Window:** Before saving, the engine queries the database. If the ListenBrainz timestamp is within 30 minutes of an existing local record for the same song, the external scrobble is discarded.
+* **In-Flight Deduplication:** The engine caches timestamps dynamically during the loop, preventing identical tracks within the exact same sync batch from duplicating against each other.
+
+### Database Optimizations
+The sync engine is designed to run silently while active websocket clients are connected to the Jam feature.
+* **Chunking & Window Functions:** To prevent memory bloat and SQLite parameter limits (999 variables), the deduplication query fetches history in chunks of 900. It uses SQL Window Functions (`ROW_NUMBER() OVER (PARTITION BY)`) to pull only the 10 most recent plays per song.
+* **Lock Prevention:** Final data is written using a single `executemany` statement. The database connection is configured with `PRAGMA journal_mode=WAL` and a generous timeout, and the execution is wrapped in a `try...except` block to safely rollback and retry later if the database is heavily locked by frontend clients.
