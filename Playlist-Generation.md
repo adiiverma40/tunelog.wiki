@@ -17,6 +17,12 @@
   - [Injection breakdown:](#injection-breakdown)
 
 ---
+> Note : Playlist generatation entirely depend on Listen history, if there is no history then you will get only unheard/random sons 
+
+**Counter**
+- you can counter this by importing history from listen brainz , wiki [ListenBrainz](https://github.com/adiiverma40/tunelog/wiki/ListenBrainz)
+
+- By import csv from exportify for spotify playlist
 
 ## pre requisits:
 - Atlest done library sync once, may it be fast sync or slow sync
