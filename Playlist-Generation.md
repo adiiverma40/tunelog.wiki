@@ -101,7 +101,7 @@ The custom preset can be changed by user depending on mood,
 - Genre injection : genre injection defines, that if you want random songs in your playlist or not, if turned on, your playlist will have random song based on the genre from the listen history
 
 
-## Auto Generate : 
+2. ## Auto Generate : 
 1. Go To Tweaks then config:
 2. In config you will see playlist, 
 3. Expand the playlist, you will see auto generate playlist 
