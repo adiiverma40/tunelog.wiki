@@ -10,6 +10,9 @@ Tunelog builds playlist from intraction with songs, It works great when you are 
 **Pano Scroble**
 Pano Scroble Caches and stores the music that is being played and report to listenbrainz when connected to online, This solves the problem of lossing the data
 
+> **Note:** Some Subsonic/navidrome client report scrobble data when connected to network and then navidrome reports it to `Listenbrainz`, So dont add these client in pano scroble app list or it will create two list of same song in `listenbrainz`
+
+
 **setup pano scrobble**
 - download [pano scroble](https://play.google.com/store/apps/details?id=com.arn.scrobble&pcampaignid=web_share)
 - Link you account to listenBrainz
