@@ -1,23 +1,5 @@
 # Playlist Generation
-
-## Table of Contents
-- [pre requisits:](#pre-requisits)
-- [1. using playlist page in dashboard](#1-using-playlist-page-in-dashboard)
-  - [Terms](#terms)
-    - [Song Intreaction :](#song-intreaction-)
-    - [Slot Ratio :](#slot-ratio-)
-    - [Slot weight :](#slot-weight-)
-  - [Tweaks](#tweaks)
-  - [Other Settings](#other-settings)
-- [Auto Generate :](#auto-generate-)
-- [Other settings in the config](#other-settings-in-the-config)
-  - [General :](#general-)
-  - [Signal Weights:](#signal-weights)
-  - [Slot Ratio :](#slot-ratio--1)
-  - [Injection breakdown:](#injection-breakdown)
-
----
-> Note : Playlist generatation entirely depend on Listen history, if there is no history then you will get only unheard/random sons 
+> Note : Playlist generatation entirely depend on Listen history, if there is no history then you will get only unheard/random songs 
 
 **Counter**
 - you can counter this by importing history from listen brainz , wiki [ListenBrainz](https://github.com/adiiverma40/tunelog/wiki/ListenBrainz)
