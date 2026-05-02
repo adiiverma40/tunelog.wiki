@@ -1,139 +1,200 @@
 # Playlist Generation
 
-> **Note:** Playlist generation relies entirely on your listening history. If no history is available, the engine will default to generating playlists featuring only unheard or random songs.
-
-## Building Your History (Workarounds)
-If you are starting fresh, you can counter the "empty history" issue by importing data from external sources:
-* **ListenBrainz:** Import your existing history. See the [ListenBrainz Wiki Guide](https://github.com/adiiverma40/tunelog/wiki/ListenBrainz) for instructions.
-* **Spotify:** Import a CSV of your Spotify playlists using Exportify.
+> **Note:** Playlist generation relies entirely on your listening history. If no history is available, the engine defaults to generating playlists with only unheard or random songs.
 
 ---
 
-## 📋 Prerequisites
-Before generating a playlist, you must complete the following:
-* **Library Sync:** You must have completed at least one library sync (either a **Fast Sync** or a **Slow Sync**).
+## Prerequisites
 
-
-##  How to Generate
-You can generate playlists in two ways:
-1. **Manual Generation:** Trigger it directly from the **Playlist Page** in your dashboard.
-2. **Automated Generation:** Set up a schedule to generate playlists automatically at specific times.
-
-
-##  Playlist Types
-
-### 1. Tunelog Blend
-A curated mix of newly discovered tracks and your past favorites. It uses an algorithmic ratio to keep things fresh but familiar:
-
-* **Signal Slot (~55%):** Songs selected by scoring your previously listened history.
-* **Genre Injection (~37%):** Unheard songs pulled from your library. These are selected by calculating the genre ratios of your listening history.
-* **Wildcard (~8%):** Forgotten tracks that you haven't listened to in over 60 days.
-
-### 2. Discovery Playlist
-A playlist designed to help you explore newly added music. 
-* **How it works:** It scans tracks added to your library within a specific timeframe (sorted newest to oldest) and selects songs that match the genre ratios of your overall listening history.
+Before generating a playlist, complete at least one library sync — either a **Fast Sync** or a **Slow Sync**.
 
 ---
 
+## Building Your History
 
+If you're starting fresh, import data from external sources to bootstrap your history:
 
-## 1. Using playlist page in dashboard
-**Terms** :
-### Song Intreaction :
-Playlist generation happens on intreaction with song
-Intreactions such as
-- Skip : if a song is skipped before 30% completetion
-- partial : If a song is skipped after 30% and before 80%
-- complete : if a song is skipped after 80%
-- repeat : if a song has intreaction tag other then skip and is played twice in a specific `time window`, time window can be changed
-<img width="1522" height="448" alt="image" src="https://github.com/user-attachments/assets/69356338-b928-4ba8-a42d-a2982b6ecd77" />
+- **ListenBrainz:** See the [ListenBrainz Wiki Guide](https://github.com/adiiverma40/tunelog/wiki/ListenBrainz).
+- **Spotify:** Export a CSV of your playlists using Exportify, then import it.
 
-### Slot Ratio :
-Slot ratio defines how many songs of the intreaction type will be in the playlist
+---
 
-### Slot weight :
-slot weight defines how much an intreaction is weighed during calculation
-example :
-- song a : skip
-- song b : partial
-- song b : repeat
-- song c : complete
-- song c : repeat
+## How to Generate
 
-In this, if used default configratuion, the scores will be
+- **Manual:** Trigger from the **Playlist Page** in your dashboard.
+- **Automated:** Set a schedule to generate playlists at a defined time. See [Auto Generate](https://claude.ai/chat/c9076ea7-c372-4499-8b0d-c01111306eb7#auto-generate).
 
-- song a : skip     : -2
-- song b : partial  : 0
-- song b : repeat   : +3
-- song c : complete : +2
-- song c : repeat   : +3
+---
 
-and combine score of
-- song a : -2
-- song b : +3
-- song c : +5
+## Playlist Types
 
-#### while generating song,
-There will be high chance of getting `song c` in the playlist then `song a`,
-**BUT**
-In default config, due to slot ration the change of song with intreaction appearing will be
-- skip : 5%
-- partial : 25%
-- positive : 35%
-- Repeat : 35%
+| Type | Purpose |
+|---|---|
+| **TuneLog Blend** | A curated mix of scored favorites, unheard tracks, and forgotten songs |
+| **Discovery Playlist** | Surfaces recently added, unheard songs matched to your genre taste |
 
-### Tweaks
-The default config of slot ratio and slot weight can be changed,
-There are 3 pre defined
-- Default config
-- Discovery
-- Favraites
+---
 
-And Custom:
-The custom preset can be changed by user depending on mood,
-- Lets say you dont want skip songs, set skip slot ratio to 0,
-- you only want new and unheard song, set a every other intreaction to 0 then repeat , why? the slider auto balance to 1, so you cant set everything to 0, and the changes of repeat song will be less so your playlist will be filled with only unheard song
+## TuneLog Blend
 
+### How Songs Are Scored
 
-### Other Settings
+Every time you intreact with a song, TuneLog classifies that intreaction:
 
-- user : which user to generate for
-- Playlist size : size of playlist
-- Mode : Regenrate : it will regenerate whole playlist,
-        Append : it will append new songs to the existing playlist
-- Explicit Filter : it determines the explictness of songs in playlist
-> Note : if you havent done `itunes Sync` yet, and explict is set to allowed clean then your playlist will not have any song
-- Genre injection : genre injection defines, that if you want random songs in your playlist or not, if turned on, your playlist will have random song based on the genre from the listen history
+| Intreaction | Condition |
+|---|---|
+| **Skip** | Stopped before 30% completion |
+| **Partial** | Stopped between 30%–80% completion |
+| **Complete** | Stopped after 80% completion |
+| **Repeat** | Non-skip intreaction, then played again within the time window |
 
+Each intreaction carries a **weight** that builds a song's cumulative score:
 
-## 2. Auto Generate :
-1. Go To Tweaks then config:
-2. In config you will see playlist,
-3. Expand the playlist, you will see auto generate playlist
+| Intreaction | Default Weight |
+|---|---|
+| Skip | -2 |
+| Partial | 0 |
+| Complete | +2 |
+| Repeat | +3 |
 
+**Example:**
 
-Settings :
-- Auto generate playlist : Enable or disable auto generate
-- Generation time : when to generate playlist
-- Generate when complete : upcoming
-- completeion percentage : upcoming
-- Explict content : which type of song in playlist (all , cleaned, explicit) - only works if done `itunes sync`
-- Target Users : playlist generation for which users
-- Enable injection : Enable genre injection in playlist
+| Song | Intreactions | Score |
+|---|---|---|
+| Song A | Skip | -2 |
+| Song B | Partial + Repeat | +3 |
+| Song C | Complete + Repeat | +5 |
 
-## Other settings in the config
-### General :
-- Playlist size : size of playlist
-- wild card day : The songs that has listened once and havenet listens in define days will re surface again
+Song C has the highest score and is most likely to appear in the playlist.
 
-### Signal Weights:
-This affects the default config in the playlist generation page
+---
 
-### Slot Ratio :
-This affects the default config in the playlist generation page
+### Slot Ratio
 
-### Injection breakdown:
-This tells how many slots to give to which type of songs , mainly
-- Signal : song scored based on the `intreaction` , default 57%
-- Injection : song that have been choosen from `genre injection`, they are random and depenent on your listen history
-- wildcard fraction : song that has been not played since the defined days, defaul 60 days
+Score alone doesn't determine what fills the playlist. The **slot ratio** enforces how much of the playlist each intreaction type can occupy:
+
+| Intreaction | Default Ratio |
+|---|---|
+| Skip | 5% |
+| Partial | 25% |
+| Complete (Positive) | 35% |
+| Repeat | 35% |
+
+Even if Song C scores highest, it's still subject to the Repeat cap of 35%.
+
+The remaining ~37% of the playlist is filled via **Genre Injection** (unheard songs matched to your genre history) and ~8% via **Wildcard** (songs not played in over 60 days).
+
+---
+
+### Full Slot Breakdown (Default)
+
+| Slot | Default % | Source |
+|---|---|---|
+| Signal | ~55% | Songs scored from your intreaction history |
+| Genre Injection | ~37% | Unheard songs matched to your genre ratios |
+| Wildcard | ~8% | Tracks not listened to in 60+ days |
+
+---
+
+### Presets (Tweaks)
+
+You can override the default slot ratio and weights using presets:
+
+| Preset | Behavior |
+|---|---|
+| **Default Config** | Balanced mix |
+| **Discovery** | Biased toward unheard songs |
+| **Favourites** | Biased toward high-scoring songs |
+| **Custom** | Fully user-defined |
+
+**Custom preset tips:**
+- Set Skip slot ratio to `0` to exclude skipped songs entirely.
+- To fill the playlist with only unheard songs — set all intreaction slots to `0` except Repeat. The slider auto-balances to 1, so at least one slot must remain. Since Repeat songs are rare, remaining slots get filled by genre injection.
+
+---
+
+### Generation Settings
+
+| Setting | Description |
+|---|---|
+| User | Which user to generate for |
+| Playlist Size | Number of songs |
+| Mode: Regenerate | Clears and rebuilds the entire playlist |
+| Mode: Append | Adds new songs to the existing playlist |
+| Explicit Filter | All / Clean / Explicit |
+| Genre Injection | Enables unheard songs matched to your genre history |
+
+> **Note:** If you haven't completed an **iTunes Sync** and Explicit Filter is set to "Clean Only," no songs will appear in the playlist.
+
+---
+
+## Auto Generate
+
+1. Go to **Tweaks → Config**
+2. Expand the **Playlist** section
+
+| Setting | Description |
+|---|---|
+| Auto Generate Playlist | Enable or disable scheduled generation |
+| Generation Time | When to run generation |
+| Generate When Complete | *Upcoming* |
+| Completion Percentage | *Upcoming* |
+| Explicit Content | All / Clean / Explicit — requires iTunes Sync |
+| Target Users | Which users to generate for |
+| Enable Injection | Enable genre injection |
+
+---
+
+## Discovery Playlist
+
+This playlist surfaces songs **recently added to your library** (by date added, not release date) that you haven't heard yet.
+
+### Why Not Just Use "Recently Added"?
+
+The standard "Recently Added" view shows everything regardless of listen status and doesn't adapt to your taste.
+
+### How It Works
+
+Discovery picks **only unheard songs**, then selects them proportionally based on your **genre breakdown** from listen history.
+
+**Example:**
+
+| Genre | Listen % | Songs in 100-track playlist |
+|---|---|---|
+| Rap | 5% | 5 |
+| Pop | 10% | 10 |
+| Desi | 15% | 15 |
+| Hip-Hop, Rap | 20% | 20 |
+
+Songs tagged with **multiple matching genres** (e.g., both Hip-Hop and Rap) are prioritized over single-genre matches.
+
+> **Note:** Discovery Playlist does not have a separate auto-generate schedule — it generates at the same time as the Blend if auto-generate is enabled.
+
+---
+
+## Config Reference
+
+### General
+
+| Setting | Description |
+|---|---|
+| Playlist Size | Default playlist size |
+| Wildcard Day | Songs not played since this many days will re-surface |
+
+### Signal Weights
+
+Sets the default intreaction weights used during playlist generation.
+
+### Slot Ratio
+
+Sets the default slot ratios used during playlist generation.
+
+### Injection Breakdown
+
+Controls how the injection portion of the playlist is distributed:
+
+| Slot | Default | Description |
+|---|---|---|
+| Signal | 57% | Songs scored by intreaction history |
+| Injection | Variable | Unheard songs matched by genre |
+| Wildcard Fraction | 60 days | Songs not played since the defined threshold |
