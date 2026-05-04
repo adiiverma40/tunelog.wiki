@@ -37,6 +37,23 @@ To activate the integration, update the `listenbrainz` block in your TuneLog con
 * `treat_data_as`: The default behavioral signal to apply to incoming scrobbles (usually set to `partial`). change this manually to match your pano scrobble config, if you have set the to longer then 60 then change partial to complete, it is recommened to use partial, as it will nither decrease the score or increase it, 
 > Listenbrainz doesnt report how much a song was listened so we can not determine the actual intreaction hence it is good to use partial
 
+
+## Auto Itunes Fuzzy
+After an listenbrainz script runs and it has fetched the song from listenbrainz it runs a itunesfuzzy to identify the song that wasnt matched with any song in library.
+
+> **Note:** Songs that are new or the artist is not famous or song is underrated, or its not in itunes, it will be marked as unmatched in data
+- counter: In future ui will have option to change the songs
+
+### why? 
+- For future feature in which it creates a playlist from listenbrainz discover weekly, Automate downloading of songs thats not in library
+- For songs that have listened in diffrent app like spotify and is not in your library
+
+### setup:
+No setup needed it will run after an listenbrainz fetching is done, and only if there is any song that is new and not in your library else it will skip it
+
+### config:
+- you can change the threshold of the score needed to identify a song, in `config` page under `api and performance` change `Min match score` default 70
+
 ---
 
 ## How it Works (For Devs)
