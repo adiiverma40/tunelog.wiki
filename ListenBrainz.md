@@ -37,7 +37,39 @@ To activate the integration, update the `listenbrainz` block in your TuneLog con
 * `treat_data_as`: The default behavioral signal to apply to incoming scrobbles (usually set to `partial`). change this manually to match your pano scrobble config, if you have set the to longer then 60 then change partial to complete, it is recommened to use partial, as it will nither decrease the score or increase it, 
 > Listenbrainz doesnt report how much a song was listened so we can not determine the actual intreaction hence it is good to use partial
 
+# ListenBrainz CF (Collaborative Filtering) Integration
 
+## Why
+While standard TuneLog playlists rely purely on your local listening history, ListenBrainz offers powerful **Collaborative Filtering (CF)**. By analyzing the listening habits of users with similar tastes across the entire ListenBrainz network, it can recommend tracks you are highly likely to enjoy. 
+
+However, pulling external recommendations into a local self-hosted server presents a unique challenge: ListenBrainz recommends tracks using global MusicBrainz IDs (MBIDs), but Navidrome requires local file IDs (`nvid`). 
+
+> In My case,I have 9k songs, in the 1st recommendation, only 300 songs were able to match in the library, But in the second run it increased, As Listenbrainz adapt to your taste 
+
+**Solution:** TuneLog features a custom background engine that fetches these global recommendations, "hydrates" them with metadata, maps them to your local files, and intelligently generates dynamic playlists.
+
+## Setup
+The CF integration runs automatically as a background task. 
+
+To set it up:
+1. Creat Listenbrainz Account if havent already
+2. Get User token from Settings of listenbrainz
+3. Go to Playlist > Listenbrainz CF In Tunelog Dashboard
+4. Enter your Token and save it.
+5. Once done, everything will be done in background
+
+> Note : If your Listenbrainz account is New it might not have Collabrative Filltering Recommendation, in that case wait for a while
+
+## Configuration
+Configure the CF behavior in the automation configuration dashboard:
+
+* **CF Generation Time:** Set the hour you want the playlist to auto-generate daily.
+* **Playlist Size:** Total number of tracks in the playlist.
+* **Heard / Unheard Split:** Define how many tracks should be familiar (you've scrobbled them before) vs. completely new recommendations.
+* **Genre Injection:** If enabled, the engine will filter the ListenBrainz recommendations to match your local TuneLog genre listening ratios.
+* **Backfill / Fallback:** If TuneLog can't match enough ListenBrainz tracks to your local library, it will seamlessly backfill the remaining slots with your local standard Blend recommendations.
+
+---
 ## Auto Itunes Fuzzy
 After an listenbrainz script runs and it has fetched the song from listenbrainz it runs a itunesfuzzy to identify the song that wasnt matched with any song in library.
 
@@ -80,3 +112,24 @@ If a user listens to a track via Navidrome, TuneLog logs it. If ListenBrainz als
 The sync engine is designed to run silently while active websocket clients are connected to the Jam feature.
 * **Chunking & Window Functions:** To prevent memory bloat and SQLite parameter limits (999 variables), the deduplication query fetches history in chunks of 900. It uses SQL Window Functions (`ROW_NUMBER() OVER (PARTITION BY)`) to pull only the 10 most recent plays per song.
 * **Lock Prevention:** Final data is written using a single `executemany` statement. The database connection is configured with `PRAGMA journal_mode=WAL` and a generous timeout, and the execution is wrapped in a `try...except` block to safely rollback and retry later if the database is heavily locked by frontend clients.
+
+The CF pipeline is computationally heavy and involves multiple external APIs. To ensure the TuneLog UI remains snappy, the entire process is wrapped in a FastAPI `BackgroundTasks` thread. The pipeline executes in three distinct phases:
+
+### Phase 1: Fetching & Diff Checking
+TuneLog runs a daily trigger (or a forced manual sync) to pull the latest CF payload for the user.
+* **Smart I/O:** The engine checks the `cf_last_updated` timestamp from ListenBrainz against the local SQLite database. If the ListenBrainz model hasn't updated since the last sync, TuneLog instantly skips the database writes and API calls, saving disk I/O and network limits.
+* **Storage:** Raw tracks are saved to the `LB_CF` table, carrying their global `recording_mbid`, their CF `score`, and whether the user has a `latest_listened_at` timestamp.
+
+### Phase 2: The Hydration Pipeline
+ListenBrainz CF payloads only provide MBIDs, not song titles or artists. TuneLog must "hydrate" these IDs.
+1. **MusicBrainz Seeding:** Distinct MBIDs are dumped into a `hydration_cache` table with a `PENDING` status.
+2. **Metadata Fetch:** A background thread safely polls the MusicBrainz API (`/ws/2/recording/{mbid}`) to fetch the Artist, Title, and Album. This loop features a strict 1.1-second rate limit delay and exponential backoff to respect MusicBrainz guidelines.
+3. **Local ID Matching:** Once hydrated, the tracks are run through TuneLog's internal fuzzy-matching pipeline (`match_and_update_nvid`). This attempts to match the newly discovered Artist/Title to a physical file on your Navidrome server.
+
+### Phase 3: The Cursor-Based Playlist Engine
+Once the local IDs are mapped, TuneLog builds the playlist using a "Score Cursor" system to ensure you don't get the exact same playlist every day.
+
+* **Heard vs. Unheard Buckets:** The pool is split based on whether ListenBrainz knows you've heard the track before.
+* **The Cursor:** TuneLog remembers the `score` of the lowest-ranked track it gave you yesterday. Today, it starts pulling tracks *below* that score. This forces the playlist to constantly cycle through your recommendations.
+* **The Wrap-Around:** If the cursor hits the bottom of the CF pool (the bucket runs dry), the engine detects it, logs a wrap-around, and resets the cursor back to the top-scoring tracks.
+* **Genre Injection:** Before finalizing, the engine analyzes your local listening history to determine your current genre ratios. It then filters the CF pool so the resulting playlist mathematically reflects your actual mood/tastes.
