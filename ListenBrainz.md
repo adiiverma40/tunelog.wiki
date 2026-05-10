@@ -68,6 +68,30 @@ Configure the CF behavior in the automation configuration dashboard:
 * **Heard / Unheard Split:** Define how many tracks should be familiar (you've scrobbled them before) vs. completely new recommendations.
 * **Genre Injection:** If enabled, the engine will filter the ListenBrainz recommendations to match your local TuneLog genre listening ratios.
 * **Backfill / Fallback:** If TuneLog can't match enough ListenBrainz tracks to your local library, it will seamlessly backfill the remaining slots with your local standard Blend recommendations.
+## FAQs
+
+### 1. Does it use skip/partial/complete/repeat logic?
+**No, it doesn't use the song interaction to build the playlist.** ListenBrainz generates 1,000 song recommendations. Out of those, the chances of the songs actually being physically matched in your local library is lower. If I used strict interaction logic on top of that, the final song count would be far too small. 
+
+* **The Solution:** Instead, I have used **LB scores** as a cursor to cycle through the data and prevent you from being recommended the same listened songs again and again.
+
+---
+
+### 2. What is `MUSICBRAINZ.db`?
+The MusicBrainz API server has a hard rate limit of **1 second per request**. ListenBrainz recommendations only return the MusicBrainz IDs (MBIDs) of the songs. If I want to pull the actual metadata (artist/title) to match with your library, it will take 1,000 seconds for 1,000 songs under ideal conditions. 
+
+To counter this bottleneck, I have added `musicbrainz.db` to act as a **caching layer**. It works in this manner:
+
+1. **Week 1:** 1,000 new songs. The background thread fetches them sequentially in ~1,000 seconds.
+2. **Week 2:** Many songs from the new 1,000 recommendations are repeats from last week. The system pulls them from the cache, saving massive amounts of fetch time.
+3. **Future Weeks:** As the cache increases over time, it will eventually have enough metadata curated towards your taste that very few new MusicBrainz API calls are actually needed.
+
+---
+
+### 3. Why not use "MUSICBRAINZ ID" from song metadata?
+In an ideal world, it's safe to assume that every single song file in your local library will have a perfectly tagged MusicBrainz ID. **But it's not an ideal world.** To counter the reality of missing or messy metadata in local music collections, this custom hydration and fuzzy-matching pipeline is implemented instead of relying strictly on ID tags.
+
+
 
 ---
 ## Auto Itunes Fuzzy
