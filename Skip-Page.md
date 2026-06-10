@@ -1,11 +1,14 @@
-### What?
+# What?
+
 Skip page is to help you quickly check and delete the music file you dont need.
 
-### Why? 
+# Why?
+
 Instead of manually checking which song you dont like and then going in the file manager then searching for it and then deleting it, You can use my project's Skip page to select the song, create a script `bash/fish/mac/windows(powershell)` and then copy the script and past in the terminal and delete it
+
 > The main purpose of the script is to delete song in batch, if you have only one song, manually doing it will be better
 
-### How? 
+# How?
 
 - Setup Tunelog
 - Do A library sync : it will get the path of all the songs
@@ -16,30 +19,43 @@ Once in Dashboard, go to library then skip page
 
 For the 1st time you have to setup the terminal you use, `bash, fish, mac, window(powershell)` and **base path**
 
-> Base path : base path is the main folder where your music files lives for ex : `/home/adii/Music/` 
+> Base path : base path is the main folder where your music files lives for ex : `/home/adii/Music/`
 
 Choose weather you want to move or delete, i would recommend move as the project is not in final release and i will constantly push update and if something happens then it might break your system or lose your valuable music files
 
-Once done, 
+Once done,
 
 Depeneding on your terminal this step differs
 
-## Bash : 
+## Bash :
+
 Bash is a command-line interpreter and scripting language used in Unix-like operating systems, allowing users to interact with the system through text commands. It serves as a powerful tool for automating tasks, managing files, and executing scripts efficiently.
 
 for Bash its easy, copy the script and paste it in terminal and done
 
-## Fish : 
-Fish is modern Bash With some improved feature, such as history suggestion and easy script wrting, 
+## Fish :
+
+Fish is modern Bash With some improved feature, such as history suggestion and easy script wrting,
 
 Bash and fish are not cross-platform so `Bash` script will not work in Fish Shell
 
 ### comming soon
 
-## Bash In Fish : 
+## Bash In Fish :
+
 To run Bash Script in Fish do this
-- copy the code, 
+
+- copy the code,
 - create a `.sh` file, ex : `test.sh`
 - Paste the code and save the file
-- make it executable by : ```bash chmod +x ./test.sh```
-- then run by : ```bash ./test.sh```
+- make it executable by : 
+
+```bash
+chmod +x ./test.sh
+```
+
+- Then run 
+
+```bash 
+./test.sh
+```
