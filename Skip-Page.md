@@ -101,4 +101,5 @@ why? 'cause My project dont have access to your files, it wont know that files a
 
 why? Song taste is subjective, and Highly changable, using this method it ensures that if a song, even though user didnt liked it at first but then the music taste changed and now they like the song. 
 
-2. I dont have Any idea for now
+2. Album Filler 
+- Usally User download entire album and listen to a few songs, This should help remove those unwanted songs
