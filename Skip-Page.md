@@ -86,3 +86,19 @@ I couldnt test this too.
 1. Deleted songs are still in the list in skip page?
 - When you delete a song, Navidrome puts theme in `missing files` Until and unless you clear `Missing Files` it wont be removed From `Skip Page`.
 why? 'cause My project dont have access to your files, it wont know that files are deleted till navidrome tells it
+
+
+
+
+# Recommend Songs to Delete Algorithm
+
+ I Going to add some sets of rules that will populate songs in the recommend songs to delete in the skip pages, these set of rules should be optional.
+
+1. X no. of consecutive Skips
+- For example the default is 3, so if a song has 3 consecutive songs and no more other `intreactions` meaning, 
+- Song A : complete, repeat, skip, partial ............ , skip, skip, skip. Then this song will be in recommend delete
+- Song B : skip, skip, skip, complete. Then this will not be in the Recommend delete
+
+why? Song taste is subjective, and Highly changable, using this method it ensures that if a song, even though user didnt liked it at first but then the music taste changed and now they like the song. 
+
+2. I dont have Any idea for now
