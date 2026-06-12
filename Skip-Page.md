@@ -39,7 +39,10 @@ Fish is modern Bash With some improved feature, such as history suggestion and e
 
 Bash and fish are not cross-platform so `Bash` script will not work in Fish Shell
 
-### comming soon
+To run Fish script : 
+- Copy the script from skip page
+- paste in the shell
+
 
 ## Bash In Fish :
 
@@ -59,6 +62,24 @@ chmod +x ./test.sh
 ```bash 
 ./test.sh
 ```
+
+
+## Mac - by AI
+
+I dont have a mac so I couldnt test it.
+This should be straight frowrd
+
+- Copy script
+- Paste in the shell
+
+## Windows Powershell - by AI
+
+I couldnt test this too.
+
+- Copy the script
+- Open powershell not command prompt 
+- past the script
+
 
 ## FAQs
 
