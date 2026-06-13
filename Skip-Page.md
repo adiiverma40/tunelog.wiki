@@ -81,7 +81,7 @@ I couldnt test this too.
 - past the script
 
 
-## FAQs
+# FAQs
 
 1. Deleted songs are still in the list in skip page?
 - When you delete a song, Navidrome puts theme in `missing files` Until and unless you clear `Missing Files` it wont be removed From `Skip Page`.
