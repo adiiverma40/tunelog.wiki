@@ -1,6 +1,5 @@
-# TuneLog Wiki 
-
-## This home is written by Gemini. Only the home page
+> [!Note]
+> This home is written by Gemini. Only the home page
 
 Welcome to the official documentation for TuneLog.
 
@@ -61,5 +60,7 @@ The ultimate goal of the ListenBrainz CF integration. When the CF engine recomme
 
 Navigate through the specific modules using the sidebar or the links below:
 
-* [[Playlist](https://www.google.com/search?q=Playlist)](https://www.google.com/search?q=Playlist) - Deep dive into the Quota-First engine, generation logic, and Blend algorithms.
-* [[ListenBrainz](https://www.google.com/search?q=ListenBrainz)](https://www.google.com/search?q=ListenBrainz) - Details on the background hydrator, Collaborative Filtering caching, and external scrobble synchronization.# TuneLog Wiki
+* [Listenbrainz](https://github.com/adiiverma40/tunelog/wiki/ListenBrainz) : Read about listenbrainz implementation
+* [Playlist generation](https://github.com/adiiverma40/tunelog/wiki/Playlist) : Read about playlist generation in Tunelog
+* [Push star](https://github.com/adiiverma40/tunelog/wiki/Push-Starred-Song-to-ListenBrainz) : Push local starred song to listenbrainz
+* [Skip page](https://github.com/adiiverma40/tunelog/wiki/Skip-Page) : SKip page shows the song you skiped and a way to delete them 
